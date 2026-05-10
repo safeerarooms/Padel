@@ -5,6 +5,9 @@ use App\Http\Controllers\CourtController;
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
+use App\Models\Booking; // Pastikan Model Booking di-import
+use App\Http\Controllers\FeedbackController;
+
 
 /*
 |--------------------------------------------------------------------------
@@ -12,41 +15,36 @@ use Illuminate\Support\Facades\Route;
 |--------------------------------------------------------------------------
 */
 
-// ══ HALAMAN PUBLIK (Bisa diakses tanpa login) ══
-
-// Landing Page
+// ══ HALAMAN PUBLIK ══
 Route::get('/', [HomeController::class, 'index'])->name('home');
-
-// Katalog Lapangan
 Route::get('/katalog', [CourtController::class, 'index'])->name('courts.index');
-
-// Detail Lapangan
 Route::get('/courts/{court}', [CourtController::class, 'show'])->name('courts.show');
-
+Route::get('/about', function () { return view('about'); })->name('about');
+Route::get('/feedback', function () {return view('feedback');})->name('feedback');
+Route::get('/feedback', [FeedbackController::class, 'index'])->name('feedback');
+Route::post('/feedback', [FeedbackController::class, 'store'])->name('feedback.store')->middleware('auth');
 
 // ══ HALAMAN PROTECTED (Harus Login) ══
 Route::middleware(['auth', 'verified'])->group(function () {
     
-    // Dashboard Utama User
+    Route::middleware(['auth', 'verified'])->group(function () {
+    // Dashboard
     Route::get('/dashboard', function () {
-        return view('dashboard');
-    })->name('dashboard');
+    $bookings = \App\Models\Booking::where('user_id', auth()->id())->latest()->get();
+    return view('dashboard', compact('bookings'));
+})->name('dashboard');
 
-    // Proses Booking Lapangan
-    // 1. Menampilkan Form Kalender & Slot Jam
+    // Alur Booking
     Route::get('/bookings/create', [BookingController::class, 'create'])->name('bookings.create');
-    
-    // 2. Menyimpan data booking ke database
     Route::post('/bookings', [BookingController::class, 'store'])->name('bookings.store');
-
-    // 3. Menampilkan Invoice / E-Receipt (Baru Ditambahkan)
+    Route::get('/bookings/payment/{id}', [BookingController::class, 'paymentConfirmation'])->name('bookings.payment');
+    Route::post('/bookings/payment/{id}/upload', [BookingController::class, 'uploadProof'])->name('bookings.upload_proof');
     Route::get('/bookings/invoice/{id}', [BookingController::class, 'showInvoice'])->name('bookings.invoice');
-
-    // Manajemen Profil User (Laravel Breeze)
+});
+    // Manajemen Profil User
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
 
-// Memuat rute bawaan Laravel Breeze (Login, Register, Logout)
 require __DIR__.'/auth.php';

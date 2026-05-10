@@ -47,12 +47,12 @@
             <div class="hidden md:flex items-center gap-8">
                 <a href="{{ route('home') }}" class="text-xs font-medium {{ request()->routeIs('home') ? 'font-bold border-b-2 border-sage pb-1' : 'text-sage-mid hover:text-sage' }}">Home</a>
                 <a href="{{ route('courts.index') }}" class="text-xs font-medium {{ request()->routeIs('courts.index') ? 'font-bold border-b-2 border-sage pb-1' : 'text-sage-mid hover:text-sage' }}">Katalog</a>
-                <a href="#" class="text-xs font-medium text-sage-mid hover:text-sage transition-all">My Bookings</a>
-                <a href="#" class="text-xs font-medium text-sage-mid hover:text-sage transition-all">About Us</a>
+                <a href="{{ route('dashboard') }}" class="text-xs font-medium text-sage-mid hover:text-sage transition-all">My Bookings</a>
+                <a href="{{ route('about') }}" class="text-xs font-medium text-sage-mid hover:text-sage transition-all">About Us</a>
             </div>
             
             <div class="flex items-center gap-4">
-                <a href="#" class="text-[10px] font-bold uppercase tracking-widest text-sage-mid hover:text-sage">Feedback</a>
+                <a href="{{ route('feedback') }}" class="text-[10px] font-bold uppercase tracking-widest text-sage-mid hover:text-sage">Feedback</a>
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
                     <button type="submit" class="bg-sage text-white px-6 py-2 rounded-xl text-[10px] font-bold uppercase tracking-widest hover:bg-sage-mid transition-all shadow-md">Logout</button>

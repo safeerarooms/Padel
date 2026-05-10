@@ -2,56 +2,81 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Booking;
 use Illuminate\Http\Request;
-use App\Models\Court;
-// use App\Models\Booking;
+use Illuminate\Support\Facades\Auth;
+use Carbon\Carbon; // Tambahkan ini untuk memperbaiki error format tanggal
 
 class BookingController extends Controller
 {
-    public function create(Request $request)
-    {
-        $courtId = $request->query('court');
+    // 1. Menampilkan Form Booking
+    public function create() {
         return view('bookings.create');
     }
 
-    public function store(Request $request)
-    {
-        // Validasi input
+    // 2. Menyimpan data awal ke Database
+    public function store(Request $request) {
+        // Hapus '|date' dari validasi sementara karena input "May 10, 2026" 
+        // akan dianggap string oleh validator Laravel sebelum di-parse
         $request->validate([
-            'booking_date' => 'required',
+            'court_name' => 'required',
+            'court_image' => 'required',
+            'booking_date' => 'required', 
             'time_slot' => 'required',
             'payment_method' => 'required',
         ]);
 
-        // Simulasi ID booking yang baru dibuat (nanti diambil dari database)
-        $mockBookingId = 'BA-' . strtoupper(bin2hex(random_bytes(3)));
+        // LOGIKA BARU: Parse format "May 10, 2026" menjadi "2026-05-10"
+        try {
+            $formattedDate = Carbon::parse($request->booking_date)->format('Y-m-d');
+        } catch (\Exception $e) {
+            return back()->withErrors(['booking_date' => 'Format tanggal tidak valid.']);
+        }
 
-        // Redirect ke halaman invoice dengan membawa ID (sementara pakai ID dummy)
-        return redirect()->route('bookings.invoice', ['id' => $mockBookingId])
-                         ->with('success', 'Booking berhasil!');
+        $booking = Booking::create([
+            'transaction_id' => 'BA-' . strtoupper(bin2hex(random_bytes(3))),
+            'user_id' => Auth::id(),
+            'court_name' => $request->court_name,
+            'court_image' => $request->court_image,
+            'booking_date' => $formattedDate, // Masukkan tanggal yang sudah diformat
+            'time_slot' => $request->time_slot,
+            'payment_method' => $request->payment_method,
+            'total_price' => 405000, 
+            'status' => 'Waiting' 
+        ]);
+
+        return redirect()->route('bookings.payment', $booking->transaction_id);
     }
 
-    /**
-     * Menampilkan Invoice / E-Receipt
-     */
-    public function showInvoice($id)
-    {
-        // Di sini kita menyiapkan data dummy yang seolah-olah diambil dari DB
-        // agar sesuai dengan screenshot invoice yang kamu mau
-        $booking = [
-            'transaction_id' => $id,
-            'court_name' => 'Emerald Court',
-            'location' => 'Botanical District, Jakarta',
-            'date' => 'Saturday, 24 May 2026', // Contoh dinamis
-            'time_slot' => '16:00 – 18:00 (2h)',
-            'payment_method' => 'Virtual Account BCA',
-            'court_rental' => 350000,
-            'equipment_kit' => 50000,
-            'service_fee' => 5000,
-            'total' => 405000,
-            'status' => 'Lunas'
-        ];
+    // 3. Halaman Upload Bukti Bayar
+    public function paymentConfirmation($id) {
+        $booking = Booking::where('transaction_id', $id)->firstOrFail();
+        return view('bookings.payment_confirmation', compact('booking'));
+    }
 
+    // 4. Proses Upload Bukti & Redirect ke Dashboard
+    public function uploadProof(Request $request, $id) {
+        $request->validate([
+            'payment_proof' => 'required|image|mimes:jpeg,png,jpg|max:2048'
+        ]);
+        
+        $booking = Booking::where('transaction_id', $id)->firstOrFail();
+        
+        // Simpan file bukti pembayaran (opsional)
+        // $path = $request->file('payment_proof')->store('proofs', 'public');
+
+        // Status tetap 'Waiting' agar nanti bisa diubah oleh admin melalui database/panel admin
+        $booking->update([
+            'status' => 'Waiting' 
+        ]);
+
+        // Langsung arahkan ke dashboard setelah upload berhasil
+        return redirect()->route('dashboard')->with('success', 'Bukti pembayaran telah dikirim. Mohon tunggu verifikasi admin.');
+    }
+
+    // 5. Halaman Invoice Akhir
+    public function showInvoice($id) {
+        $booking = Booking::where('transaction_id', $id)->firstOrFail();
         return view('bookings.invoice', compact('booking'));
     }
 }

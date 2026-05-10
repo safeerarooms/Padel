@@ -140,9 +140,19 @@
                     <p class="text-[36px] font-black text-sage leading-none">IDR 250,000</p>
                 </div>
 
-                <button class="w-full bg-sage text-white py-5 rounded-[20px] font-bold uppercase tracking-[0.2em] text-xs hover:bg-sage-mid transition-all shadow-xl active:scale-95 transform">
-                    Confirm & Pay Now
-                </button>
+                <form action="{{ route('bookings.store') }}" method="POST">
+    @csrf
+    <input type="hidden" name="court_name" value="Emerald Court">
+    <input type="hidden" name="court_image" value="https://images.unsplash.com/photo-1626224583764-f87db24ac4ea?q=80">
+    
+    <input type="hidden" name="booking_date" :value="formattedDate">
+    <input type="hidden" name="time_slot" :value="selectedTime">
+    <input type="hidden" name="payment_method" :value="paymentMethod">
+
+    <button type="submit" class="w-full bg-sage text-white py-5 rounded-[20px] font-bold uppercase tracking-[0.2em] text-xs hover:bg-sage-mid transition-all shadow-xl active:scale-95 transform">
+        Confirm & Pay Now
+    </button>
+</form>
                 
                 <p class="text-[8px] text-center text-gray-400 mt-6 leading-relaxed italic">
                     By confirming, you agree to our terms of elite athlete membership.

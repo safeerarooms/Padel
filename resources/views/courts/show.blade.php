@@ -132,10 +132,10 @@
                     <p class="text-[10px] text-sage-mid leading-relaxed">Get 20% discount on every booking if you are a Club Member.</p>
                 </div>
 
-                <button class="w-full bg-sage text-warm-white py-4 rounded-2xl text-xs font-bold uppercase tracking-[0.2em] shadow-lg hover:bg-sage-mid hover:-translate-y-1 transition-all flex items-center justify-center gap-3 group">
-                    Lanjut ke Booking
-                    <span class="group-hover:translate-x-2 transition-transform">→</span>
-                </button>
+                <a href="{{ route('bookings.create') }}" class="w-full bg-sage text-warm-white py-4 rounded-2xl text-xs font-bold uppercase tracking-[0.2em] shadow-lg hover:bg-sage-mid hover:-translate-y-1 transition-all flex items-center justify-center gap-3 group">
+    Lanjut ke Booking
+    <span class="group-hover:translate-x-2 transition-transform">→</span>
+</a>
                 
                 <p class="text-[9px] text-center text-gray-400 mt-4 italic">No credit card required for initial reservation.</p>
             </div>
